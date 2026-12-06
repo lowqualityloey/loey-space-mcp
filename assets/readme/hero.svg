@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="300" viewBox="0 0 1200 300"
+     role="img" aria-labelledby="mcp-hero-title mcp-hero-desc">
+  <title id="mcp-hero-title">loey-space-mcp — Hardened MCP Server for loey_space</title>
+  <desc id="mcp-hero-desc">Hero visual showing loey-space-mcp title, runtime summary, and the Field Engineer access boundary enforcing read-only note access and flock-serialized writes.</desc>
+
+  <rect width="1200" height="300" rx="18" fill="#0d1117"/>
+  <rect x="1" y="1" width="1198" height="298" rx="17" fill="none" stroke="#263040" stroke-width="2"/>
+
+  <g id="title-block" transform="translate(52 46)">
+    <text x="0" y="18" fill="#38d9d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="0.8">// MODEL CONTEXT PROTOCOL · LINUX / WSL2</text>
+
+    <text x="0" y="82" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="52" font-weight="700" letter-spacing="0.5">loey-space-mcp</text>
+
+    <text x="0" y="128" fill="#c9d1d9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22">Hardened stdio bridge for external AI coding agents:</text>
+    <text x="0" y="158" fill="#c9d1d9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22">read-only vault search with kernel-locked milestone writes.</text>
+
+    <g id="badges" transform="translate(0 186)">
+      <rect x="0" y="0" width="150" height="38" rx="8" fill="#141b24" stroke="#263040" stroke-width="1.5"/>
+      <text x="75" y="25" text-anchor="middle" fill="#38d9d9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">9 MCP Tools</text>
+
+      <rect x="164" y="0" width="164" height="38" rx="8" fill="#141b24" stroke="#263040" stroke-width="1.5"/>
+      <text x="246" y="25" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">flock Locked</text>
+
+      <rect x="342" y="0" width="174" height="38" rx="8" fill="#141b24" stroke="#263040" stroke-width="1.5"/>
+      <text x="429" y="25" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">BM25 + Porter</text>
+
+      <rect x="530" y="0" width="154" height="38" rx="8" fill="#141b24" stroke="#263040" stroke-width="1.5"/>
+      <text x="607" y="25" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">/proc Reap</text>
+    </g>
+  </g>
+
+  <g id="boundary-card" transform="translate(768 32)">
+    <rect x="0" y="0" width="380" height="236" rx="14" fill="#141b24" stroke="#263040" stroke-width="1.5"/>
+    <text x="20" y="32" fill="#38d9d9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">// ACCESS BOUNDARY</text>
+
+    <rect x="18" y="48" width="344" height="50" rx="8" fill="#0d1117" stroke="#263040" stroke-width="1"/>
+    <circle cx="36" cy="73" r="5" fill="#3fb950"/>
+    <text x="50" y="79" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">READ: notes, brief, BM25</text>
+
+    <rect x="18" y="108" width="344" height="50" rx="8" fill="#0d1117" stroke="#263040" stroke-width="1"/>
+    <circle cx="36" cy="133" r="5" fill="#d29922"/>
+    <text x="50" y="139" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">WRITE: done + learn (flock)</text>
+
+    <rect x="18" y="168" width="344" height="50" rx="8" fill="#0d1117" stroke="#4d262a" stroke-width="1"/>
+    <circle cx="36" cy="193" r="5" fill="#f85149"/>
+    <text x="50" y="199" fill="#f0a8a8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">DENY: Private, .secrets, .git</text>
+  </g>
+</svg>

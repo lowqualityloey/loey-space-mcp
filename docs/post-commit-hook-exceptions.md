@@ -44,6 +44,16 @@ Do not replace the hooks until every step has been completed and tested:
 4. Install into one repo, make a milestone commit, and verify the daily note, `handoff.md`, queue
    behavior, and log output before rolling out the other three.
 
+## Queue implementation note (6 December 2026)
+
+Three tracked/installed hook revisions currently coexist by design:
+
+- `loey-space-mcp/hooks/post-commit` (`install:hook` source): uses `.git/heyloey-milestones.pending`, supports `git config heyloey.cli`, and is covered by `test/test-hook-queue.mjs` + `test/test-hook-coordination.mjs`.
+- `~/.git-template/hooks/post-commit`: template copy installed for new clones (`npm run install:hook` brings it in sync with `loey-space-mcp/hooks/post-commit` when desired).
+- `loey_space/.githooks/post-commit`: vault-local hook upgraded to `.git/heyloey-milestones.pending.d/*.rec` immutable queue files and verified by `loey_space`'s `npm run reconcile-github`.
+
+Do not run `install-hook --force` across repositories until `heyloey.vault`, `heyloey.cli`, and queue semantics are verified per target.
+
 ## Template-sweep rule
 
 Skip the four paths above. `tools/install-hook.mjs` normally refuses an unmarked legacy hook without

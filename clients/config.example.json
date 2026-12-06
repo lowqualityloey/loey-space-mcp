@@ -7,6 +7,15 @@
         "LOEY_VAULT_ROOT": "/absolute/path/to/loey_space",
         "LOEY_CLI_PATH": "/absolute/path/to/.local/bin/heyloey"
       }
+    },
+    "loey-space-windows-wsl-bridge": {
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "env",
+        "LOEY_VAULT_ROOT=/mnt/c/Users/<user>/Documents/loey_space",
+        "/home/<user>/.local/bin/loey-space-mcp"
+      ]
     }
   }
 }

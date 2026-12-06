@@ -104,17 +104,18 @@ The proposed next implementation task is steps 1-3 for the two equal full CLI
 copies. Repository CLI consolidation, dependency upgrades and other enhancement
 work remain separate tasks. No commits or pushes are part of this plan.
 
-## Inventory: canonical vs repository CLI (30 October 2026)
+## Inventory: canonical vs repository CLI (updated 6 December 2026)
 
 | Surface | `canonical/heyloey.cjs` | `06-Resources/scripts/src/heyloey.ts` |
 | --- | --- | --- |
 | Commands | brief, context, done, milestone, personal, learn, dream/prune, log/sync, handoff/save, status, lock-state, install-hook, migrate-log | brief, context, done, learn, personal, migrate-log, lock-state |
-| `--root <dir>` | **added 30 Oct**; wins over LOEY_SPACE_DIR / LOEY_VAULT_ROOT | supported; defaults to the working directory |
-| `--show-paths` | no | yes (relative paths by default) |
-| `--dry-run` | `migrate-log` only | every writing command, with a line-level preview |
-| `done --personal` | refused by design | supported (personal log, handoff untouched) |
-| `learn` collision | no marked-region merge | merges into a marked region instead of overwriting |
-| Default target | LOEY_SPACE_DIR → LOEY_VAULT_ROOT → `~/loey_space` | `--root`, else the working directory |
+| `--root <dir>` | supported; wins over `LOEY_SPACE_DIR` / `LOEY_VAULT_ROOT` | supported; defaults to working directory |
+| `--show-paths` | no (vault-relative previews) | yes (`--show-paths` prints absolute targets) |
+| `--dry-run` | supported across writing commands & `migrate-log` (`test-dry-run.mjs`) | supported across writing commands |
+| `done --personal` | supported (Personal Log only, handoff untouched) | supported (Personal Log only, handoff untouched) |
+| `learn` collision | merges into a marked region without overwriting (`test-dry-run.mjs`) | merges into a marked region without overwriting |
+| MCP server bridge | exposed via `safe-mcp.mjs` (`heyloey_done` forwards `--date`, `--time`, `--dry-run`) | N/A (repo-local CLI only) |
+| Default target | `LOEY_SPACE_DIR` → `LOEY_VAULT_ROOT` → `~/loey_space` | `--root`, else working directory |
 | Output | `[heyloey]` machine lines + `RESULT` receipt | human/emoji output, relative paths |
 | Lock | kernel `flock` | kernel `flock` (same protocol) |
 
