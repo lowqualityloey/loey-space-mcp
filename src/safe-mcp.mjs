@@ -321,8 +321,11 @@ export async function runCanonical(policy,command,args,{cli,node=process.execPat
         settleReject(Error('Canonical CLI did not complete; inspect records before retrying'));
         return;
       }
+      const dryRun=args.includes('--dry-run');
       const result=output.split(/\r?\n/).find(line=>line.startsWith('[heyloey] RESULT '))??null;
-      const successful=command==='done'
+      const successful=dryRun
+        ? code===0&&output.includes('[heyloey] DRY RUN - nothing written.')
+        : command==='done'
         ? code===0&&/RESULT done (logged|already-recorded)(?: |$)/.test(result??'')
         : command==='learn'
         ? code===0&&output.includes('[heyloey] Crystallized procedural runbook:')
@@ -356,10 +359,14 @@ export async function createServer(options={}){
   tool('heyloey_brief','Get condensed context through the canonical CLI. Private Kiwi/SOUL mode is unavailable.',z.object({}).strict(),async()=>runCanonical(policy,'brief',[],options));
   tool('heyloey_context','Find project/runbook context through the canonical CLI; no arbitrary file paths or flags.',z.object({query:oneLine(300).refine(value=>!value.startsWith('--'))}).strict(),async args=>runCanonical(policy,'context',[args.query],options));
   tool('heyloey_lock_state','Inspect the canonical writer lock without writing.',z.object({}).strict(),async()=>runCanonical(policy,'lock-state',[],options));
-  server.registerTool('heyloey_done',{description:'Log one completed milestone through the canonical locked CLI. Refuses if daily note or handoff is missing; never scaffolds notes.',inputSchema:z.object({summary:oneLine(600,5).refine(value=>!value.startsWith('--')),scope:oneLine(80,1).regex(/^[^\[\]\r\n]+$/).optional()}).strict(),annotations:{readOnlyHint:false,destructiveHint:false}},async args=>{
+  server.registerTool('heyloey_done',{description:'Log one completed milestone through the canonical locked CLI. Refuses if daily note or handoff is missing; never scaffolds notes.',inputSchema:z.object({summary:oneLine(600,5).refine(value=>!value.startsWith('--')),scope:oneLine(80,1).regex(/^[^\[\]\r\n]+$/).optional(),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),dry_run:z.boolean().optional()}).strict().refine(data=>!data.time||Boolean(data.date),{message:'time requires date (YYYY-MM-DD)',path:['time']}),annotations:{readOnlyHint:false,destructiveHint:false}},async args=>{
     try{
       const finalSummary=(args.scope&&!args.summary.trim().startsWith('['))?`[${args.scope.trim()}] ${args.summary.trim()}`:args.summary;
-      const result=await runCanonical(policy,'done',[finalSummary],options);
+      const cliArgs=[finalSummary];
+      if(args.date)cliArgs.push('--date',args.date);
+      if(args.time)cliArgs.push('--time',args.time);
+      if(args.dry_run)cliArgs.push('--dry-run');
+      const result=await runCanonical(policy,'done',cliArgs,options);
       return {isError:!result.successful,content:[{type:'text',text:JSON.stringify(result)}]};
     }
     catch(error){return {isError:true,content:[{type:'text',text:error.code?'Canonical milestone operation unavailable':error.message}]};}

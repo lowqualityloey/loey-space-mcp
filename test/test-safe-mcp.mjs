@@ -319,6 +319,65 @@ test('createServer - schema alignment and parity for heyloey_done', async () => 
   }
 });
 
+test('createServer - heyloey_done validates and forwards optional date, time, and dry_run', async () => {
+  const vault = await createMockVault();
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'loey-test-done-flags-'));
+  const argvCli = path.join(tmpDir, 'argv-cli.cjs');
+  await fs.writeFile(
+    argvCli,
+    'const argv=process.argv.slice(2);const prefix=argv.includes("--dry-run")?"[heyloey] DRY RUN - nothing written.":"[heyloey] RESULT done logged target=default source=default";process.stdout.write(prefix+"\\n"+JSON.stringify(argv)+"\\n");\n'
+  );
+  try {
+    const server = await createServer({ vault: vault.root, cli: argvCli });
+    const doneTool = server._registeredTools['heyloey_done'];
+    assert.ok(doneTool);
+
+    assert.equal(doneTool.inputSchema.safeParse({ summary: 'valid entry', date: '2026-12-05' }).success, true);
+    assert.equal(doneTool.inputSchema.safeParse({ summary: 'valid entry', date: '2026-12-05', time: '23:45', dry_run: true }).success, true);
+    assert.equal(doneTool.inputSchema.safeParse({ summary: 'valid entry', date: '2026/12/05' }).success, false, 'date must be YYYY-MM-DD');
+    assert.equal(doneTool.inputSchema.safeParse({ summary: 'valid entry', date: '2026-12-05', time: '25:00' }).success, false, 'time must be valid 24h HH:MM');
+    assert.equal(doneTool.inputSchema.safeParse({ summary: 'valid entry', time: '10:30' }).success, false, 'time without date must be refused');
+
+    const res = await doneTool.handler({
+      summary: 'shipped backdated feature',
+      scope: 'repo/main',
+      date: '2026-12-05',
+      time: '09:15',
+      dry_run: true,
+    });
+    assert.equal(res.isError, false);
+    const payload = JSON.parse(res.content[0].text);
+    const lines = payload.output.trim().split('\n');
+    const forwarded = JSON.parse(lines[lines.length - 1]);
+    assert.deepEqual(forwarded, [
+      'done',
+      '[repo/main] shipped backdated feature',
+      '--date',
+      '2026-12-05',
+      '--time',
+      '09:15',
+      '--dry-run',
+    ]);
+
+    const liveRes = await doneTool.handler({
+      summary: 'shipped live backdated',
+      date: '2026-12-05',
+    });
+    assert.equal(liveRes.isError, false);
+    const livePayload = JSON.parse(liveRes.content[0].text);
+    const liveLines = livePayload.output.trim().split('\n');
+    assert.deepEqual(JSON.parse(liveLines[liveLines.length - 1]), [
+      'done',
+      'shipped live backdated',
+      '--date',
+      '2026-12-05',
+    ]);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+    await vault.cleanup();
+  }
+});
+
 test('createServer - schema alignment and parity for heyloey_learn', async () => {
   const vault = await createMockVault();
   try {
