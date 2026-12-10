@@ -124,6 +124,35 @@ test('a milestone that cannot be written is queued with its vault stamp', async 
   }
 });
 
+test('a Windows commit stamps the queue from the WSL vault clock', async () => {
+  const ctx = await makeRepo('loey-windows-clock-');
+  try {
+    const today = vaultStamp(0).day;
+    // Git Bash ignores TZ and would stamp UTC. A fake wsl.exe proves the hook asks WSL instead.
+    const wsl = path.join(ctx.binDir, 'wsl.exe');
+    await fs.writeFile(wsl, [
+      '#!/usr/bin/env bash',
+      'case "$*" in',
+      `  *%H:%M*) printf '${today} 23:59\\r\\n' ;;`,
+      `  *%Y-%m-%d*) printf '${today}\\r\\n' ;;`,
+      'esac',
+      'exit 0',
+      ''
+    ].join('\n'), {mode: 0o755});
+
+    gitCommit(ctx.root, 'chore: windows clock\n\nHeyLoey-Milestone: windows vault clock');
+    const {result, queuePath} = await runHook(ctx, {readonly: true, hookOs: 'windows'});
+    assert.equal(result.status, 0, result.stderr);
+
+    const fields = (await fs.readFile(queuePath, 'utf8')).trim().split('\t');
+    assert.equal(fields.length, 3, 'a record carries UTC stamp, vault stamp and summary');
+    assert.equal(fields[1], today + ' 23:59', 'the vault stamp comes from the WSL clock, not UTC');
+  } finally {
+    await restorePermissions(ctx);
+    await fs.rm(ctx.root, {recursive: true, force: true});
+  }
+});
+
 test('a replay passes the recorded day and time as --date and --time', async () => {
   const ctx = await makeRepo('loey-queue-replay-');
   try {

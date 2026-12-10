@@ -226,6 +226,26 @@ if [ "$hook_os" = windows ] && command -v wsl.exe >/dev/null 2>&1; then
   fi
 fi
 
+# The vault's wall clock is Pacific/Auckland. Git Bash on Windows does not honour TZ: it returns UTC
+# without an error, which stamps every queued record 13 hours early in summer. On Windows the time
+# is therefore read through WSL, where the zone database exists; a commit made inside WSL or on a
+# Unix host reads the zone natively. If WSL cannot answer, the machine's local clock is the last
+# resort - never the silently-wrong UTC fallback.
+vault_now() { # <date format> -> the vault clock in that format, or nothing
+  local fmt="$1" value=""
+  if [ "${hook_os:-}" = windows ]; then
+    if command -v wsl.exe >/dev/null 2>&1; then
+      value=$(MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
+        wsl.exe -e bash -lc "TZ=Pacific/Auckland date '+$fmt'" 2>/dev/null | tr -d '\r') || value=""
+    fi
+    [ -n "$value" ] || value=$(date "+$fmt" 2>/dev/null) || value=""
+  else
+    value=$(TZ=Pacific/Auckland date "+$fmt" 2>/dev/null) || value=""
+    [ -n "$value" ] || value=$(date "+$fmt" 2>/dev/null) || value=""
+  fi
+  printf '%s' "$value"
+}
+
 # --- configuration ---------------------------------------------------------------
 config_bool() { # <key> <default> → true|false. A missing or malformed value falls back.
   local value
@@ -379,7 +399,7 @@ git_path() { # <name> → an absolute path inside this checkout's Git directory,
 
 # The day the entry belongs to is the vault's day, not this machine's: the daily note is written in
 # Pacific/Auckland, so a commit made at 11pm in another timezone must not land in tomorrow's note.
-vault_day=$(TZ=Pacific/Auckland date +%Y-%m-%d 2>/dev/null) || vault_day=""
+vault_day=$(vault_now '%Y-%m-%d')
 case "$vault_day" in
   ????-??-??) : ;;
   *) vault_day=$(date +%Y-%m-%d 2>/dev/null) || vault_day="" ;;
@@ -419,7 +439,7 @@ if [ -n "$queue" ]; then
 fi
 
 stamp_utc=$(date -u "+%Y-%m-%d %H:%M" 2>/dev/null) || stamp_utc=""
-stamp_vault=$(TZ=Pacific/Auckland date "+%Y-%m-%d %H:%M" 2>/dev/null) || stamp_vault=""
+stamp_vault=$(vault_now '%Y-%m-%d %H:%M')
 case "$stamp_vault" in
   ????-??-??\ ??:??) : ;;
   *) stamp_vault=$(date "+%Y-%m-%d %H:%M" 2>/dev/null) || stamp_vault="" ;;
